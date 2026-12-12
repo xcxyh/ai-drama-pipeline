@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drama Series Template",
+  "description": "系列级常驻世界观、视觉基准、常驻资产与剪辑包装配置",
+  "type": "object",
+  "required": ["series_id", "series_name", "format", "visual_bible", "recurring_assets", "packaging"],
+  "properties": {
+    "series_id": { "type": "string" },
+    "series_name": { "type": "string" },
+    "logline": { "type": "string" },
+    "format": {
+      "type": "object",
+      "required": ["aspect_ratio", "resolution", "fps", "language", "audio_mode"],
+      "properties": {
+        "aspect_ratio": { "type": "string", "enum": ["9:16", "16:9", "3:4", "4:3", "1:1"] },
+        "resolution": { "type": "string" },
+        "fps": { "type": "integer" },
+        "target_duration_sec": {
+          "oneOf": [
+            { "type": "integer" },
+            { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+          ]
+        },
+        "language": { "type": "string" },
+        "audio_mode": { "type": "string", "enum": ["seedance_native", "hybrid_vo", "external_tts"] }
+      }
+    },
+    "visual_bible": {
+      "type": "object",
+      "properties": {
+        "style_summary": { "type": "string" },
+        "palette": { "type": "array", "items": { "type": "string" } },
+        "keyframe_refs": { "type": "array", "items": { "type": "string" } },
+        "jimeng_canvas_id": { "type": ["string", "null"] },
+        "jimeng_canvas_url": { "type": ["string", "null"] }
+      }
+    },
+    "recurring_assets": {
+      "type": "object",
+      "properties": {
+        "characters": { "type": "array", "items": { "type": "object" } },
+        "locations": { "type": "array", "items": { "type": "object" } },
+        "props": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "packaging": {
+      "type": "object",
+      "properties": {
+        "preferred_edit_engine": { "type": "string", "enum": ["chatcut_mcp", "local_script"] },
+        "fallback_edit_engine": { "type": "string", "enum": ["local_script", "chatcut_mcp"] },
+        "subtitle_styles": { "type": "object" },
+        "cover_preset": { "type": "object" },
+        "loudness_lufs": { "type": "number" }
+      }
+    }
+  }
+}

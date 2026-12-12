@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drama Edit & Packaging Spec",
+  "description": "Stage 6 双引擎（ChatCut MCP 与本地脚本）共用剪辑、字幕与封面规格",
+  "type": "object",
+  "required": ["schema_version", "episode_id", "version", "video", "segments", "audio", "subtitles", "covers"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "episode_id": { "type": "string" },
+    "version": { "type": "string" },
+    "engine_preference": {
+      "type": "string",
+      "enum": ["chatcut_mcp", "local_script"]
+    },
+    "drama_guardrails": {
+      "type": "object",
+      "description": "供 ChatCut MCP 与本地引擎共同遵守的短剧剪辑护栏",
+      "properties": {
+        "preserve_dramatic_pauses": { "type": "boolean", "default": true },
+        "forbid_auto_silence_cut": { "type": "boolean", "default": true },
+        "forbid_flashy_pop_captions": { "type": "boolean", "default": true },
+        "keep_seedance_native_audio": { "type": "boolean", "default": true }
+      }
+    },
+    "video": {
+      "type": "object",
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": { "type": "integer", "default": 1080 },
+        "height": { "type": "integer", "default": 1920 },
+        "fps": { "type": "integer", "default": 30 },
+        "crf": { "type": "integer", "default": 16 }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["seg_id", "source"],
+        "properties": {
+          "seg_id": { "type": "string" },
+          "clip_id": { "type": "string" },
+          "source": { "type": "string", "description": "相对项目目录或绝对路径的原始视频文件" },
+          "start_sec": { "type": "number", "default": 0.0 },
+          "end_sec": { "type": ["number", "null"] },
+          "volume": { "type": "number", "default": 1.0 },
+          "fade_in_audio": { "type": "number", "default": 0.02 },
+          "fade_out_audio": { "type": "number", "default": 0.03 },
+          "fade_in_video": { "type": "number", "default": 0.0 },
+          "fade_out_video": { "type": "number", "default": 0.0 },
+          "keep_pause_note": { "type": "string" }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "target_lufs": { "type": "number", "default": -14.0 },
+        "true_peak_db": { "type": "number", "default": -1.5 },
+        "bgm": {
+          "type": ["object", "null"],
+          "properties": {
+            "source": { "type": "string" },
+            "volume": { "type": "number", "default": 0.12 },
+            "start_sec": { "type": "number", "default": 0.0 },
+            "fade_in": { "type": "number", "default": 0.5 },
+            "fade_out": { "type": "number", "default": 1.0 }
+          }
+        },
+        "extra_tracks": {
+          "type": "array",
+          "description": "仅在特殊旁白、系统语音或点缀音效需要时添加",
+          "items": {
+            "type": "object",
+            "required": ["source", "timeline_start_sec"],
+            "properties": {
+              "label": { "type": "string" },
+              "source": { "type": "string" },
+              "clip_start_sec": { "type": "number", "default": 0.0 },
+              "clip_end_sec": { "type": ["number", "null"] },
+              "timeline_start_sec": { "type": "number" },
+              "volume": { "type": "number", "default": 1.0 }
+            }
+          }
+        }
+      }
+    },
+    "subtitles": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "styles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "cjk_font": { "type": "string" },
+              "latin_font": { "type": "string" },
+              "font_size": { "type": "number" },
+              "color": { "type": "string" },
+              "accent_color": { "type": "string" },
+              "tracking": { "type": "number" },
+              "y_margin_ratio": { "type": "number" }
+            }
+          }
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["start_sec", "end_sec", "text"],
+            "properties": {
+              "start_sec": { "type": "number" },
+              "end_sec": { "type": "number" },
+              "style": { "type": "string", "default": "default" },
+              "text": { "type": "string" },
+              "accent": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "overlays": {
+      "type": "array",
+      "description": "可选的后期静态PNG/证物单据/角标叠层",
+      "items": {
+        "type": "object",
+        "required": ["source", "start_sec", "end_sec"],
+        "properties": {
+          "label": { "type": "string" },
+          "source": { "type": "string" },
+          "start_sec": { "type": "number" },
+          "end_sec": { "type": "number" },
+          "x": { "type": "string", "default": "(W-w)/2" },
+          "y": { "type": "string", "default": "(H-h)/2" },
+          "scale_width": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "covers": {
+      "type": "object",
+      "properties": {
+        "source_image": { "type": ["string", "null"], "description": "封面底图路径；留空时可指定从成片某秒抽帧" },
+        "source_video_sec": { "type": ["number", "null"] },
+        "focus_x": { "type": "number", "default": 0.5 },
+        "focus_y": { "type": "number", "default": 0.42 },
+        "zoom": { "type": "number", "default": 1.0 },
+        "brand_tag": { "type": "string", "default": "YourStudio" },
+        "series_badge": { "type": "string", "default": "" },
+        "title_line1": { "type": "string" },
+        "title_line2": { "type": "string", "default": "" },
+        "subtitle_hook": { "type": "string", "default": "" },
+        "accent_color": { "type": "string", "default": "#E6B84C" },
+        "title_color": { "type": "string", "default": "#FFFFFF" },
+        "cjk_font": { "type": "string", "default": "PingFangSC-Semibold" },
+        "latin_font": { "type": "string", "default": "AvenirNext-Bold" }
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "../../pipeline/schemas/series.schema.json",
+  "series_id": "template_series",
+  "series_name": "示例系列名",
+  "logline": "一句话说明本系列的固定卖点、核心冲突与观众关注理由",
+  "format": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "target_duration_sec": [45, 65],
+    "language": "zh-CN",
+    "audio_mode": "seedance_native"
+  },
+  "visual_bible": {
+    "style_summary": "克制写实、冷中性色调、自然办公/室内实光、拒绝廉价滤镜与浮夸表情",
+    "palette": ["#1E232A", "#D8D3C8", "#8A95A5", "#B84A39"],
+    "keyframe_refs": [],
+    "jimeng_canvas_id": null,
+    "jimeng_canvas_url": null
+  },
+  "recurring_assets": {
+    "characters": [],
+    "locations": [],
+    "props": []
+  },
+  "packaging": {
+    "preferred_edit_engine": "chatcut_mcp",
+    "fallback_edit_engine": "local_script",
+    "subtitle_styles": {
+      "default": {
+        "cjk_font": "PingFangSC-Semibold",
+        "latin_font": "AvenirNext-DemiBold",
+        "font_size": 46,
+        "color": "#F4F6F9",
+        "accent_color": "#E6B84C",
+        "tracking": 2.5,
+        "y_margin_ratio": 0.14
+      },
+      "narrator": {
+        "cjk_font": "STSongti-SC-Bold",
+        "latin_font": "AvenirNext-DemiBold",
+        "font_size": 48,
+        "color": "#FAF4E6",
+        "accent_color": "#E6B84C",
+        "tracking": 4.0,
+        "y_margin_ratio": 0.14
+      },
+      "system": {
+        "cjk_font": "PingFangSC-Medium",
+        "latin_font": "AvenirNext-Medium",
+        "font_size": 42,
+        "color": "#B8C7D9",
+        "accent_color": "#D9534F",
+        "tracking": 2.0,
+        "y_margin_ratio": 0.14
+      }
+    },
+    "cover_preset": {
+      "brand_tag": "YourStudio",
+      "series_badge": "示例系列",
+      "cjk_font": "PingFangSC-Semibold",
+      "latin_font": "AvenirNext-Bold",
+      "accent_color": "#E6B84C",
+      "title_color": "#FFFFFF"
+    },
+    "loudness_lufs": -14.0
+  }
+}

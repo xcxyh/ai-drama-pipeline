@@ -1,0 +1,38 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Generated episode workspaces & heavy media outputs
+projects/*
+!projects/.gitkeep
+outputs/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Secrets & local configs
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*token*
+*credential*

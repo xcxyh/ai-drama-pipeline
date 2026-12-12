@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drama Episode Pipeline State",
+  "description": "单集 AI 短剧全流程状态机（唯一事实源）",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "episode_id",
+    "title",
+    "series_id",
+    "current_stage",
+    "video_track_mode",
+    "audio_mode",
+    "edit_engine",
+    "gates",
+    "jimeng",
+    "assets",
+    "clips",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "episode_id": { "type": "string", "description": "例如 001-demo-episode" },
+    "title": { "type": "string" },
+    "series_id": { "type": "string", "description": "关联 series/<series_id>，独立单篇可填 standalone" },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "current_stage": {
+      "type": "string",
+      "enum": [
+        "stage1_topic_script",
+        "stage2_style_character",
+        "stage3_assets",
+        "stage4_storyboard_clips",
+        "stage5_video_gen_review",
+        "stage6_edit_packaging",
+        "completed"
+      ]
+    },
+    "format": {
+      "type": "object",
+      "properties": {
+        "aspect_ratio": { "type": "string", "enum": ["9:16", "16:9", "3:4", "4:3", "1:1"] },
+        "resolution": { "type": "string" },
+        "fps": { "type": "integer" },
+        "target_duration_sec": { "type": "integer" },
+        "language": { "type": "string" }
+      }
+    },
+    "video_track_mode": {
+      "type": "string",
+      "enum": ["jimeng_cli", "web_manual"],
+      "description": "双轨制：默认即梦 CLI，保留网页手动生成轨"
+    },
+    "audio_mode": {
+      "type": "string",
+      "enum": ["seedance_native", "hybrid_vo", "external_tts"],
+      "description": "Seedance 2.5 默认音画同出"
+    },
+    "edit_engine": {
+      "type": "string",
+      "enum": ["chatcut_mcp", "local_script"],
+      "description": "Stage 6 可插拔执行器"
+    },
+    "gates": {
+      "type": "object",
+      "description": "5 个核心人类审核闸门 + 最终发布验收",
+      "properties": {
+        "gate1_script": { "$ref": "#/$defs/gateState" },
+        "gate2_style": { "$ref": "#/$defs/gateState" },
+        "gate3_assets": { "$ref": "#/$defs/gateState" },
+        "gate4_storyboard_budget": { "$ref": "#/$defs/gateState" },
+        "gate5_raw_review": { "$ref": "#/$defs/gateState" },
+        "gate6_final_release": { "$ref": "#/$defs/gateState" }
+      }
+    },
+    "jimeng": {
+      "type": "object",
+      "properties": {
+        "canvas_id": { "type": ["string", "null"] },
+        "canvas_url": { "type": ["string", "null"] },
+        "image_model": { "type": "string", "default": "seedream_5.5" },
+        "video_model": { "type": "string", "default": "seedance_2.5" },
+        "approved_credit_ceiling": { "type": ["number", "null"] },
+        "elements": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "node_id": { "type": "string" },
+              "resource_id": { "type": ["string", "null"] },
+              "local_path": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["asset_id", "kind", "name", "status"],
+        "properties": {
+          "asset_id": { "type": "string", "description": "稳定ID，如 CHAR_01, LOC_01, PROP_01" },
+          "kind": { "type": "string", "enum": ["keyframe", "character", "location", "prop", "audio"] },
+          "name": { "type": "string" },
+          "inherited_from_series": { "type": "boolean" },
+          "version": { "type": "string" },
+          "local_path": { "type": ["string", "null"] },
+          "jimeng_node_id": { "type": ["string", "null"] },
+          "jimeng_resource_id": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["planned", "generated", "approved", "rejected"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["clip_id", "shots", "status"],
+        "properties": {
+          "clip_id": { "type": "string", "description": "如 CLIP_01" },
+          "shots": { "type": "array", "items": { "type": "string" } },
+          "version": { "type": "string" },
+          "prompt_file": { "type": ["string", "null"] },
+          "track_mode": { "type": "string", "enum": ["jimeng_cli", "web_manual"] },
+          "jimeng_node_id": { "type": ["string", "null"] },
+          "jimeng_submit_id": { "type": ["string", "null"] },
+          "jimeng_resource_id": { "type": ["string", "null"] },
+          "raw_video_path": { "type": ["string", "null"] },
+          "contact_sheet_path": { "type": ["string", "null"] },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "prompt_ready", "submitted", "received", "approved", "reshoot_needed"]
+          },
+          "usable_range_sec": { "type": ["array", "null"], "items": { "type": "number" } },
+          "review_note": { "type": "string" }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "properties": {
+        "script_path": { "type": ["string", "null"] },
+        "storyboard_json": { "type": ["string", "null"] },
+        "edit_spec_json": { "type": ["string", "null"] },
+        "master_video_path": { "type": ["string", "null"] },
+        "subtitle_srt_path": { "type": ["string", "null"] },
+        "cover_3x4_path": { "type": ["string", "null"] },
+        "cover_16x9_path": { "type": ["string", "null"] },
+        "qa_report_json": { "type": ["string", "null"] },
+        "release_copy_md": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "$defs": {
+    "gateState": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pending", "awaiting_review", "approved", "changes_requested", "skipped"]
+        },
+        "review_page": { "type": ["string", "null"] },
+        "reviewed_at": { "type": ["string", "null"] },
+        "feedback": { "type": "string" }
+      }
+    }
+  }
+}
